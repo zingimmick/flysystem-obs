@@ -132,9 +132,9 @@ final class PaginationResetTest extends TestCase
         $deletedKeys = [];
         $this->legacyMock->shouldReceive('deleteObjects')
             ->once()
-            ->withArgs(function (...$arguments) use (&$deletedKeys): bool {
+            ->withArgs(static function (...$arguments) use (&$deletedKeys): bool {
                 $deleteArguments = $arguments[0] ?? null;
-                if (! is_array($deleteArguments) || ! isset($deleteArguments['Objects']) || ! is_array($deleteArguments['Objects'])) {
+                if (! \is_array($deleteArguments) || ! isset($deleteArguments['Objects']) || ! \is_array($deleteArguments['Objects'])) {
                     return false;
                 }
 
