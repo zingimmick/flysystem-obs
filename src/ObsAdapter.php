@@ -300,7 +300,8 @@ class ObsAdapter implements FilesystemAdapter, PublicUrlGenerator, ChecksumProvi
             ];
             $model = $this->obsClient->listObjects($options);
 
-            return $model['Contents'] !== [];
+            // A directory may exist only as a common prefix without an explicit marker object.
+            return ! empty($model['Contents']) || ! empty($model['CommonPrefixes']);
         } catch (ObsException $obsException) {
             throw UnableToCheckDirectoryExistence::forLocation($path, $obsException);
         }
