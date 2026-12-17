@@ -40,18 +40,22 @@ final class ImplicitDirectoryExistsTest extends TestCase
     public function testImplicitDirectoryExists(): void
     {
         // Only a child prefix exists; there is no directory marker in Contents.
-        $this->expectListPage($this->page([], [[
-            'Prefix' => 'dir/sub/',
-        ]]));
+        $this->expectListPage($this->page([], [
+            [
+                'Prefix' => 'dir/sub/',
+            ],
+        ]));
 
         $this->assertTrue($this->obsAdapter->directoryExists('dir'));
     }
 
     public function testExplicitDirectoryMarkerExists(): void
     {
-        $this->expectListPage($this->page([[
-            'Key' => 'dir/',
-        ]], []));
+        $this->expectListPage($this->page([
+            [
+                'Key' => 'dir/',
+            ],
+        ], []));
 
         $this->assertTrue($this->obsAdapter->directoryExists('dir'));
     }
