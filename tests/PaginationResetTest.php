@@ -63,17 +63,21 @@ final class PaginationResetTest extends TestCase
             '',
             'orders/',
             false,
-            $this->page('marker-1', [$this->file('orders/page1.txt')], [[
-                'Prefix' => 'orders/2026-01/',
-            ]])
+            $this->page('marker-1', [$this->file('orders/page1.txt')], [
+                [
+                    'Prefix' => 'orders/2026-01/',
+                ],
+            ])
         );
         $this->expectListPage(
             'marker-1',
             'orders/',
             false,
-            $this->page('marker-2', [$this->file('orders/page2.txt')], [[
-                'Prefix' => 'orders/2026-02/',
-            ]])
+            $this->page('marker-2', [$this->file('orders/page2.txt')], [
+                [
+                    'Prefix' => 'orders/2026-02/',
+                ],
+            ])
         );
         // The last page has no common prefixes. It must not clear the
         // prefixes collected from the preceding pages.
