@@ -6,7 +6,6 @@ namespace Zing\Flysystem\Obs\Tests;
 
 use League\Flysystem\DirectoryAttributes;
 use League\Flysystem\FileAttributes;
-use League\Flysystem\StorageAttributes;
 use Obs\Internal\Common\Model;
 use Obs\ObsClient;
 use Zing\Flysystem\Obs\ObsAdapter;
@@ -64,13 +63,17 @@ final class PaginationResetTest extends TestCase
             '',
             'orders/',
             false,
-            $this->page('marker-1', [$this->file('orders/page1.txt')], [['Prefix' => 'orders/2026-01/']])
+            $this->page('marker-1', [$this->file('orders/page1.txt')], [[
+                'Prefix' => 'orders/2026-01/',
+            ]])
         );
         $this->expectListPage(
             'marker-1',
             'orders/',
             false,
-            $this->page('marker-2', [$this->file('orders/page2.txt')], [['Prefix' => 'orders/2026-02/']])
+            $this->page('marker-2', [$this->file('orders/page2.txt')], [[
+                'Prefix' => 'orders/2026-02/',
+            ]])
         );
         // The last page has no common prefixes. It must not clear the
         // prefixes collected from the preceding pages.
@@ -93,7 +96,10 @@ final class PaginationResetTest extends TestCase
         $this->expectListPage('', '', true, $this->page(''));
 
         $this->assertSame(
-            ['files' => [], 'directories' => []],
+            [
+                'files' => [],
+                'directories' => [],
+            ],
             $this->paths($this->obsAdapter->listContents('', true))
         );
     }
@@ -125,9 +131,15 @@ final class PaginationResetTest extends TestCase
                 [
                     'Bucket' => 'test',
                     'Objects' => [
-                        ['Key' => 'dir/page1.txt'],
-                        ['Key' => 'dir/page2.txt'],
-                        ['Key' => 'dir/page3.txt'],
+                        [
+                            'Key' => 'dir/page1.txt',
+                        ],
+                        [
+                            'Key' => 'dir/page2.txt',
+                        ],
+                        [
+                            'Key' => 'dir/page3.txt',
+                        ],
                     ],
                 ],
             ])
@@ -182,13 +194,16 @@ final class PaginationResetTest extends TestCase
     }
 
     /**
-     * @param iterable<StorageAttributes> $items
+     * @param iterable<\League\Flysystem\StorageAttributes> $items
      *
      * @return array{files: list<string>, directories: list<string>}
      */
     private function paths(iterable $items): array
     {
-        $paths = ['files' => [], 'directories' => []];
+        $paths = [
+            'files' => [],
+            'directories' => [],
+        ];
         foreach ($items as $item) {
             if ($item instanceof FileAttributes) {
                 $paths['files'][] = $item->path();
