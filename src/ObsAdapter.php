@@ -517,7 +517,7 @@ class ObsAdapter implements FilesystemAdapter, PublicUrlGenerator, ChecksumProvi
      */
     private function processObjects(array $result, ?array $objects, string $dirname): array
     {
-        $result['objects'] = [];
+        $result['objects'] ??= [];
         if ($objects !== null && $objects !== []) {
             foreach ($objects as $object) {
                 $object['Prefix'] = $dirname;
@@ -536,12 +536,11 @@ class ObsAdapter implements FilesystemAdapter, PublicUrlGenerator, ChecksumProvi
      */
     private function processPrefixes(array $result, ?array $prefixes): array
     {
+        $result['prefix'] ??= [];
         if ($prefixes !== null && $prefixes !== []) {
             foreach ($prefixes as $prefix) {
                 $result['prefix'][] = $prefix['Prefix'];
             }
-        } else {
-            $result['prefix'] = [];
         }
 
         return $result;
