@@ -129,27 +129,27 @@ final class PaginationResetTest extends TestCase
         );
         $this->expectListPage('marker-1', 'dir/', true, $this->page('', [$this->file('dir/page3.txt')]));
 
+        $deletedKeys = [];
         $this->legacyMock->shouldReceive('deleteObjects')
             ->once()
-            ->withArgs([
-                [
-                    'Bucket' => 'test',
-                    'Objects' => [
-                        [
-                            'Key' => 'dir/page1.txt',
-                        ],
-                        [
-                            'Key' => 'dir/page2.txt',
-                        ],
-                        [
-                            'Key' => 'dir/page3.txt',
-                        ],
-                    ],
-                ],
-            ])
+            ->withArgs(function (...$arguments) use (&$deletedKeys): bool {
+                $deleteArguments = $arguments[0] ?? null;
+                if (! is_array($deleteArguments) || ! isset($deleteArguments['Objects']) || ! is_array($deleteArguments['Objects'])) {
+                    return false;
+                }
+
+                $deletedKeys = array_column($deleteArguments['Objects'], 'Key');
+
+                return ($deleteArguments['Bucket'] ?? null) === 'test';
+            })
             ->andReturn(new Model());
 
         $this->obsAdapter->deleteDirectory('dir');
+
+        $this->assertSame(
+            ['dir/page1.txt', 'dir/page2.txt', 'dir/page3.txt'],
+            $deletedKeys
+        );
     }
 
     /**
