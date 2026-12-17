@@ -510,6 +510,8 @@ class ObsAdapter implements FilesystemAdapter, PublicUrlGenerator, ChecksumProvi
     }
 
     /**
+     * Append the objects from one page to the results collected so far.
+     *
      * @param array{prefix?: array<string>, objects?: array<array{Key: string|null, Prefix: string|null, ContentLength?: int, Size?: int, LastModified?: string, ContentType?: string}>} $result
      * @param array<array{Key: string|null, Prefix: string|null, ContentLength?: int, Size?: int, LastModified?: string, ContentType?: string}>|null $objects
      *
@@ -517,7 +519,7 @@ class ObsAdapter implements FilesystemAdapter, PublicUrlGenerator, ChecksumProvi
      */
     private function processObjects(array $result, ?array $objects, string $dirname): array
     {
-        $result['objects'] = [];
+        $result['objects'] ??= [];
         if ($objects !== null && $objects !== []) {
             foreach ($objects as $object) {
                 $object['Prefix'] = $dirname;
@@ -529,6 +531,8 @@ class ObsAdapter implements FilesystemAdapter, PublicUrlGenerator, ChecksumProvi
     }
 
     /**
+     * Append the common prefixes from one page to the results collected so far.
+     *
      * @param array{prefix?: array<string>, objects: array<array{Key: string|null, Prefix: string|null, ContentLength?: int, Size?: int, LastModified?: string, ContentType?: string}>} $result
      * @param array<array<string, string>>|null $prefixes
      *
@@ -536,12 +540,11 @@ class ObsAdapter implements FilesystemAdapter, PublicUrlGenerator, ChecksumProvi
      */
     private function processPrefixes(array $result, ?array $prefixes): array
     {
+        $result['prefix'] ??= [];
         if ($prefixes !== null && $prefixes !== []) {
             foreach ($prefixes as $prefix) {
                 $result['prefix'][] = $prefix['Prefix'];
             }
-        } else {
-            $result['prefix'] = [];
         }
 
         return $result;
