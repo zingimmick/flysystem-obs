@@ -378,7 +378,7 @@ final class MockAdapterTest extends TestCase
                     'Bucket' => 'test',
                     'Key' => 'to.txt',
                 ],
-            ])->andThrow(new ObsException());
+            ])->andThrow($this->notFoundException());
         $this->assertFalse($this->obsAdapter->fileExists('to.txt'));
         $this->legacyMock->shouldReceive('copyObject')
             ->withArgs([
@@ -405,7 +405,7 @@ final class MockAdapterTest extends TestCase
                     'Bucket' => 'test',
                     'Key' => 'from.txt',
                 ],
-            ])->andThrow(new ObsException());
+            ])->andThrow($this->notFoundException());
         $this->assertFalse($this->obsAdapter->fileExists('from.txt'));
         $this->mockGetObject('to.txt', 'write');
         $this->assertSame('write', $this->obsAdapter->read('to.txt'));
@@ -694,7 +694,7 @@ final class MockAdapterTest extends TestCase
                     'Bucket' => 'test',
                     'Key' => 'file.txt',
                 ],
-            ])->andThrow(new ObsException());
+            ])->andThrow($this->notFoundException());
         $this->assertFalse($this->obsAdapter->fileExists('file.txt'));
     }
 
@@ -829,6 +829,14 @@ final class MockAdapterTest extends TestCase
                 'HttpStatusCode' => 200,
                 'Reason' => 'OK',
             ]));
+    }
+
+    private function notFoundException(): ObsException
+    {
+        $exception = new ObsException('Not Found');
+        $exception->setResponse(new \GuzzleHttp\Psr7\Response(404));
+
+        return $exception;
     }
 
     public function testListContents(): void
@@ -1207,7 +1215,7 @@ final class MockAdapterTest extends TestCase
                     'Bucket' => 'test',
                     'Key' => 'source.txt',
                 ],
-            ])->andThrow(new ObsException());
+            ])->andThrow($this->notFoundException());
         $this->mockGetMetadata('destination.txt');
         $this->mockGetVisibility('destination.txt', Visibility::PRIVATE);
         $this->mockGetObject('destination.txt', 'contents to be copied');
