@@ -165,8 +165,8 @@ class ObsAdapter implements FilesystemAdapter, PublicUrlGenerator, ChecksumProvi
         try {
             $this->copy($source, $destination, $config);
             $this->delete($source);
-        } catch (FilesystemOperationFailed) {
-            throw UnableToMoveFile::fromLocationTo($source, $destination);
+        } catch (FilesystemOperationFailed $filesystemOperationFailed) {
+            throw UnableToMoveFile::fromLocationTo($source, $destination, $filesystemOperationFailed);
         }
     }
 
