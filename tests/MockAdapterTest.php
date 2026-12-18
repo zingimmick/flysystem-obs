@@ -834,7 +834,9 @@ final class MockAdapterTest extends TestCase
     private function notFoundException(): ObsException
     {
         $exception = new ObsException('Not Found');
-        $exception->setResponse(new \GuzzleHttp\Psr7\Response(404));
+        $exception->setResponse(new \GuzzleHttp\Psr7\Response(404, [
+            'x-amz-error-code' => 'NoSuchKey',
+        ]));
 
         return $exception;
     }

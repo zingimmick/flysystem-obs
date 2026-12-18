@@ -33,10 +33,38 @@ final class FileExistsExceptionTest extends TestCase
     public function testNotFoundReturnsFalse(): void
     {
         $exception = new ObsException('Not Found');
+        $exception->setResponse(new Response(404, [
+            'x-amz-error-code' => 'NoSuchKey',
+        ]));
+        $this->expectMetadataLookup($exception);
+
+        $this->assertFalse($this->obsAdapter->fileExists('file.txt'));
+    }
+
+    public function testNotFoundWithExceptionCodeReturnsFalse(): void
+    {
+        $exception = new ObsException('Not Found');
+        $exception->setExceptionCode('NoSuchKey');
         $exception->setResponse(new Response(404));
         $this->expectMetadataLookup($exception);
 
         $this->assertFalse($this->obsAdapter->fileExists('file.txt'));
+    }
+
+    public function testBucketNotFoundIsWrapped(): void
+    {
+        $exception = new ObsException('Not Found');
+        $exception->setResponse(new Response(404, [
+            'x-amz-error-code' => 'NoSuchBucket',
+        ]));
+        $this->expectMetadataLookup($exception);
+
+        try {
+            $this->obsAdapter->fileExists('file.txt');
+            $this->fail('Expected UnableToCheckFileExistence to be thrown.');
+        } catch (UnableToCheckFileExistence $unableToCheckFileExistence) {
+            $this->assertSame($exception, $unableToCheckFileExistence->getPrevious());
+        }
     }
 
     public function testServerErrorIsWrapped(): void

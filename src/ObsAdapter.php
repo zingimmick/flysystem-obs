@@ -35,6 +35,7 @@ use League\MimeTypeDetection\FinfoMimeTypeDetector;
 use League\MimeTypeDetection\MimeTypeDetector;
 use Obs\ObsClient;
 use Obs\ObsException;
+use Psr\Http\Message\ResponseInterface;
 use Psr\Http\Message\StreamInterface;
 use Psr\Http\Message\UriInterface;
 
@@ -45,6 +46,8 @@ class ObsAdapter implements FilesystemAdapter, PublicUrlGenerator, ChecksumProvi
     private const DELIMITER = '/';
 
     private const MAX_KEYS = 1000;
+
+    private const NO_SUCH_KEY_ERROR_CODE = 'NoSuchKey';
 
     private const AVAILABLE_OPTIONS = [
         'ACL',
@@ -284,8 +287,7 @@ class ObsAdapter implements FilesystemAdapter, PublicUrlGenerator, ChecksumProvi
             $this->getMetadata($path, FileAttributes::ATTRIBUTE_PATH);
         } catch (\Throwable $throwable) {
             $previous = $throwable->getPrevious() ?? $throwable;
-            // The OBS SDK reports a missing object as a 404 exception.
-            if ($previous instanceof ObsException && $previous->getStatusCode() === 404) {
+            if ($previous instanceof ObsException && $this->isNoSuchKey($previous)) {
                 return false;
             }
 
@@ -293,6 +295,25 @@ class ObsAdapter implements FilesystemAdapter, PublicUrlGenerator, ChecksumProvi
         }
 
         return true;
+    }
+
+    private function isNoSuchKey(ObsException $obsException): bool
+    {
+        if ($obsException->getStatusCode() !== 404) {
+            return false;
+        }
+
+        if ($obsException->getExceptionCode() === self::NO_SUCH_KEY_ERROR_CODE) {
+            return true;
+        }
+
+        $response = $obsException->getResponse();
+        if (! $response instanceof ResponseInterface) {
+            return false;
+        }
+
+        return strcasecmp($response->getHeaderLine('x-amz-error-code'), self::NO_SUCH_KEY_ERROR_CODE) === 0
+            || strcasecmp($response->getHeaderLine('x-obs-error-code'), self::NO_SUCH_KEY_ERROR_CODE) === 0;
     }
 
     public function directoryExists(string $path): bool
