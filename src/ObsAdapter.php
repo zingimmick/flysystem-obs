@@ -15,6 +15,7 @@ use League\Flysystem\FilesystemOperationFailed;
 use League\Flysystem\PathPrefixer;
 use League\Flysystem\StorageAttributes;
 use League\Flysystem\UnableToCheckDirectoryExistence;
+use League\Flysystem\UnableToCheckFileExistence;
 use League\Flysystem\UnableToCopyFile;
 use League\Flysystem\UnableToCreateDirectory;
 use League\Flysystem\UnableToDeleteDirectory;
@@ -281,8 +282,14 @@ class ObsAdapter implements FilesystemAdapter, PublicUrlGenerator, ChecksumProvi
     {
         try {
             $this->getMetadata($path, FileAttributes::ATTRIBUTE_PATH);
-        } catch (FilesystemOperationFailed) {
-            return false;
+        } catch (\Throwable $throwable) {
+            $previous = $throwable->getPrevious() ?? $throwable;
+            // The OBS SDK reports a missing object as a 404 exception.
+            if ($previous instanceof ObsException && $previous->getStatusCode() === 404) {
+                return false;
+            }
+
+            throw UnableToCheckFileExistence::forLocation($path, $previous);
         }
 
         return true;
